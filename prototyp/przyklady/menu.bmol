@@ -7,27 +7,48 @@ MAIN BEGIN
 
     dane as pointer
     dane.new[8]
-    wybor as byte = 0
+    dane.clear;
+    dane.unsigned_32.at[1]=&11223344h
+    println("SUROWE DANE W BLOKU: ", dane : hex)
+    println("ZINTERPRETOWANA WARTOSC: ", dane.unsigned_32.at[1] : hex)      # &11223344h
 
+
+
+
+    wybor as byte = 0
+    
     repeat
         println("")
-        println("1 - zmień rozmiar bloku   2 - wypełnij bajtem   3 - pokaż blok   0 - koniec")
+        println("1 - zmień rozmiar bloku   2 - wypełnij bajtem   3 - pokaż blok  4 - operacja    0 - koniec")
         keyInput("Wybór: ", REF wybor)
-        if wybor == 1 then
-            rozmiar as unsigned_32
-            keyInput("Nowy rozmiar w bajtach: ", REF rozmiar)
-            dane.update[rozmiar]
-            println("Blok ma teraz ", dane.size, " B")
-        elseif wybor == 2 then
-            wartosc as byte
-            keyInput("Bajt (0...255): ", REF wartosc)
-            dane.byte.fill[wartosc]
-        elseif wybor == 3 then
-            println(dane : hex)
-        elseif wybor != 0 then
-            println("Nie ma takiej opcji")
-        if.end
+
+            switch wybor
+                case 1
+                    rozmiar as unsigned_32
+                    keyInput("Nowy rozmiar w bajtach: ", REF rozmiar)
+                    dane.update[rozmiar]
+                    println("Blok ma teraz ", dane.size, " B")  
+
+                case 2
+                    wartosc as byte
+                    keyInput("Bajt (0...255): ", REF wartosc)
+                    dane.byte.fill[wartosc]
+
+                case 3
+                    println(dane : hex)
+
+                case 4
+                    dane.unsigned_16 rol=1
+
+                case @ANYTHING_ELSE
+                    println("Nie ma takiej opcji")
+
+                case 0
+                    println("Do zobaczenia!")
+
+            switch.end
+
+
     until wybor == 0
 
-    keyInput("Naciśnij Enter, aby zakończyć...")
 MAIN END
