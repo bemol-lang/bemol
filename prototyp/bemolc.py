@@ -424,6 +424,12 @@ class Parser:
     def statement(self):
         tok = self.peek()
         v = tok.val if tok.kind == 'NAME' else None
+        if self.at('OP', '@'):
+            prev = next((t.line for t in reversed(self.t[:self.p]) if t.kind not in ('NL',) and t.line < tok.line), None)
+            raise BemolError('BML-E0028', '@ACCEPT stoi na końcu instrukcji, której dotyczy, a nie w osobnej linii', tok.line, tok.col,
+                             detail='potwierdzenie dotyczy dokładnie jednej instrukcji, więc musi stać przy niej',
+                             help=(f'przenieś je na koniec linii {prev}: ... @ACCEPT WARNING' if prev
+                                   else 'dopisz je na końcu instrukcji: ... @ACCEPT WARNING'))
         if tok.kind == 'NAME' and self.at('NAME', 'as', 1):
             return self.decl()
         if v == 'PERSISTENT':
@@ -1919,41 +1925,60 @@ class Gen:
                     self.err('BML-E0237', f'zakres {lo} to {hi} jest pusty', a.line, help=f'case {hi} to {lo}')
                 mine.append((lo, hi))
             # nakładanie się z wcześniejszymi gałęziami: pierwsza pasująca wygrywa
+            def rest(lo, hi):
+                parts = [(lo, hi)]
+                for plo, phi, pj, pline in intervals:
+                    nxt = []
+                    for a1, b1 in parts:
+                        if phi < a1 or plo > b1:
+                            nxt.append((a1, b1))
+                            continue
+                        if a1 < plo:
+                            nxt.append((a1, plo - 1))
+                        if b1 > phi:
+                            nxt.append((phi + 1, b1))
+                    parts = nxt
+                return parts
+
+            def first_owner(lo, hi):
+                for plo, phi, pj, pline in intervals:
+                    if not (phi < lo or plo > hi):
+                        return plo, phi, pline
+                return None
+
             if mine:
-                left = []
-                for lo, hi in mine:
-                    parts = [(lo, hi)]
-                    for plo, phi, pj, pline in intervals:
-                        nxt = []
-                        for a1, b1 in parts:
-                            if phi < a1 or plo > b1:
-                                nxt.append((a1, b1))
-                                continue
-                            if a1 < plo:
-                                nxt.append((a1, plo - 1))
-                            if b1 > phi:
-                                nxt.append((phi + 1, b1))
-                        parts = nxt
-                    left.extend(parts)
-                overl = [(plo, phi, pline) for lo, hi in mine for plo, phi, pj, pline in intervals
-                         if not (phi < lo or plo > hi)]
                 self.line, self.col = cs.line, cs.col
-                if not left and not cs.anything:
+                dead = [(lo, hi) for lo, hi in mine if not rest(lo, hi)]
+                partial = [(lo, hi) for lo, hi in mine if rest(lo, hi) and first_owner(lo, hi)]
+                if len(dead) == len(mine) and not cs.anything:
+                    own = first_owner(*mine[0])
                     self.warn('BML-W0311', f'gałąź case z linii {cs.line} nigdy się nie wykona', cs.line,
-                              f'wszystkie jej wartości obsługują wcześniejsze gałęzie (linia {overl[0][2]}); pierwsza pasująca gałąź wygrywa',
+                              f'wszystkie jej wartości obsługują wcześniejsze gałęzie (linia {own[2]}); pierwsza pasująca gałąź wygrywa',
                               'przenieś tę gałąź wyżej albo usuń ją')
-                elif overl:
-                    # szczególny przypadek przed ogólnym: ostrzeżenie przy gałęzi szczególnej (wyżej),
-                    # bo tam zapada decyzja „te wartości obsługuję osobno” (sekcja 20, @ACCEPT)
-                    lo, hi, pline = overl[0]
-                    pcol = next(c.col for c in s.cases if c.line == pline)
-                    self.line, self.col = pline, pcol
-                    vals = f'{lo}' if lo == hi else f'{lo}...{hi}'
-                    self.warn('BML-W0310', f'wartość {vals} należy też do case z linii {cs.line}', pline,
-                              f'wykona się ta gałąź (linia {pline}), bo pierwsza pasująca gałąź wygrywa',
-                              'jeśli to zamierzony szczególny przypadek przed ogólnym: @ACCEPT WARNING przy tej gałęzi')
+                else:
+                    for lo, hi in dead:
+                        own = first_owner(lo, hi)
+                        vals = f'{lo}' if lo == hi else f'{lo} to {hi}'
+                        self.warn('BML-W0312', f'wartość {vals} jest tu zbędna: obsługuje ją case z linii {own[2]}', cs.line,
+                                  'pierwsza pasująca gałąź wygrywa, więc ta wartość nigdy tu nie trafi',
+                                  f'usuń {vals} z tej listy albo przenieś tę gałąź wyżej')
+                    for lo, hi in partial:
+                        # szczególny przypadek przed ogólnym: ostrzeżenie przy każdej gałęzi szczególnej (wyżej),
+                        # bo tam zapada decyzja „te wartości obsługuję osobno” (sekcja 20, @ACCEPT)
+                        for plo, phi, pj, pline in intervals:
+                            if phi < lo or plo > hi:
+                                continue
+                            pcol = s.cases[pj].col
+                            self.line, self.col = pline, pcol
+                            ov_lo, ov_hi = max(lo, plo), min(hi, phi)
+                            vals = f'{ov_lo}' if ov_lo == ov_hi else f'{ov_lo}...{ov_hi}'
+                            self.warn('BML-W0310', f'wartość {vals} należy też do case z linii {cs.line}', pline,
+                                      f'wykona się ta gałąź (linia {pline}), bo pierwsza pasująca gałąź wygrywa',
+                                      'jeśli to zamierzony szczególny przypadek przed ogólnym: @ACCEPT WARNING przy tej gałęzi')
+            # do mapy trafiają tylko wartości, które naprawdę należą do tej gałęzi
             for lo, hi in mine:
-                intervals.append((lo, hi, i, cs.line))
+                for a1, b1 in rest(lo, hi):
+                    intervals.append((a1, b1, i, cs.line))
             conds.append(mine)
         ct = self.tct(t)
         sw, br = self.tmp('_sw'), self.tmp('_br')

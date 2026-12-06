@@ -639,7 +639,10 @@ switch.end
 **Nakładające się wartości: pierwsza pasująca gałąź wygrywa** (kolejność od góry do dołu). Kompilator i tak przypisuje każdą wartość do gałęzi podczas kompilacji, więc nie kosztuje to nic. Ostrzeżenia:
 
 - **szczególny przypadek przed ogólnym** (`case 5`, potem `case 1 to 10`): ostrzeżenie informacyjne **przy gałęzi szczególnej** (`case 5`), że 5 należy do obu gałęzi i wykona się pierwsza. Często to celowy wzorzec; wtedy `case 5 @ACCEPT WARNING`, bo właśnie tam zapada decyzja „5 obsługuję osobno”,
+- **wartość zbędna** (`case 3`, potem `case 3, 4` albo `case 3, @ANYTHING_ELSE`): ostrzeżenie **przy wartości zbędnej**, że 3 nigdy tam nie trafi, bo obsługuje ją gałąź wyżej. Zwykle to pozostałość po edycji: wystarczy usunąć 3 z listy,
 - **gałąź martwa** (`case 1 to 10`, potem `case 5`): mocniejsze ostrzeżenie **przy gałęzi martwej** (`case 5`), że nigdy się nie wykona. Prawie zawsze to pomyłka.
+
+Każde ostrzeżenie stoi przy tej gałęzi, w której trzeba coś zmienić albo potwierdzić, więc tam też stawia się ewentualne `@ACCEPT WARNING`.
 
 **Kompletność przy `ENUM`:** gdy `switch` na wyliczeniu nie obsługuje wszystkich wartości i nie ma `@ANYTHING_ELSE`, kompilator ostrzega: „brak obsługi wartości GORACO”. Po dodaniu nowej wartości do wyliczenia kompilator wskaże wszystkie miejsca do uzupełnienia.
 
@@ -1692,7 +1695,7 @@ switch.end
 dane.byte[5] = licznik @ACCEPT WARNING      # celowo 4 B: zapis całego licznika
 ```
 
-- **`@ACCEPT` stoi na końcu instrukcji** (w tej samej linii lub części oddzielonej `;`) i dotyczy tylko jej. Nie ma wersji obejmującej blok ani cały plik,
+- **`@ACCEPT` stoi na końcu instrukcji** (w tej samej linii lub części oddzielonej `;`) i dotyczy tylko jej. Nie ma wersji obejmującej blok ani cały plik. `@ACCEPT` w osobnej linii to błąd z podpowiedzią, na koniec której linii je przenieść: samodzielne potwierdzenie mogłoby przy przenoszeniu kodu „odkleić się” od swojej instrukcji,
 - **musi stać dokładnie tam, gdzie kompilator zgłasza ostrzeżenie**. Akceptacja w innym miejscu jest błędem z podpowiedzią, gdzie ją przenieść. Przy instrukcji przeniesionej na kilka linii stoi na końcu ostatniej,
 - **`@ACCEPT WARNING` potwierdza wszystkie ostrzeżenia tej jednej instrukcji**, bez podawania kodów. Zakres jest i tak tylko jedna instrukcja, więc pamiętanie numerów ostrzeżeń byłoby zbędnym balastem,
 - **uzasadnienie to zwykły komentarz `#`** w tej samej linii. Opcjonalny, ale zalecany: za rok widać, dlaczego tak zostało,
