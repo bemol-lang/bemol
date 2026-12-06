@@ -23,13 +23,13 @@ MAIN BEGIN
 
     println("kafelek.byte[5] = ", kafelek.byte[5], "   (oczekiwane: 43)")
 
-    println("Zrzut widoku, wiersz po wierszu:", kafelek : hex)
+    println("Zrzut widoku, wiersz po wierszu:", kafelek.byte : hex)
 
     # zapis przez widok zmienia rodzica
     foreach px in kafelek.byte do
         px = 255
     foreach.end
-    println("Rodzic po zapisie 255 przez widok:", blok.viewPortion[30:30] : hex)
+    println("Rodzic po zapisie 255 przez widok:", blok.viewPortion[30:30].byte : hex)
 
     kafelek.release
     blok.release

@@ -4,7 +4,7 @@
 > Repozytorium: `github.com/bemol-lang/bemol` · rozszerzenie plików: `.bmol`
 > Jak język działa w środku: [**bemol-wnetrze.md**](bemol-wnetrze.md)
 > Prototyp tłumacza BEMOL → C: folder [`prototyp/`](prototyp/README.md)
-> Status: **szkic roboczy** · ostatnia aktualizacja: 2026-10-17
+> Status: **szkic roboczy** · ostatnia aktualizacja: 2026-12-06
 
 BEMOL to kompilowany język do szybkiego przetwarzania dużych bloków danych. Daje dostęp do pamięci z precyzją asemblera (każdy bajt, każdy bit), ale z czytelną składnią i automatycznym zarządzaniem pamięcią.
 
@@ -343,16 +343,40 @@ println(pi : 3)             # 3.142 (3 miejsca po przecinku)
 
 Liczby szesnastkowe i binarne są wypisywane **w tym samym zapisie co literały w kodzie** (`&...h`, `&...b`), więc wynik można wkleić z powrotem do programu. Najbardziej znaczące cyfry stoją po lewej.
 
-**Zrzut bloku:** blok lub widok wypisany z `: hex` pokazuje bajty **w kolejności adresów**, po 16 w linii, z przesunięciem na początku linii. Widok prostokątny wypisywany jest wiersz po wierszu, więc od razu widać, co „wycina”:
+**Zrzut bloku: soczewka wybiera element, format wybiera zapis.** Soczewka bez indeksu oznacza cały blok jako ciąg elementów (sekcja 12), więc wypisana z `: hex` albo `: bin` pokazuje kolejne elementy jako liczby. Zrzut bajtów w kolejności pamięci to po prostu soczewka `.byte`:
 
 ```
-println(obraz.viewPortion[0:32] : hex)
+dane.unsigned_32[0] = &12345678h
+dane.unsigned_32[1] = &CAFEBABEh
+
+println(dane.byte : hex)            # bajty w kolejności pamięci
+println(dane.unsigned_32 : hex)     # elementy jako liczby
+```
+
+```
+000000: 78 56 34 12 BE BA FE CA
+000000: 12345678 CAFEBABE
+```
+
+- **każda linia obejmuje 16 bajtów przy `: hex` i 4 bajty przy `: bin`**, niezależnie od soczewki: 16 elementów `.byte` albo 4 elementy `.unsigned_32`. Przesunięcie na początku linii jest zawsze w bajtach, tak jak w `.at` (Z4), więc zrzuty tego samego bloku przez różne soczewki wyrównują się linia w linię,
+- **w zrzucie stoją same cyfry**, bez `&` i `h`. Najbardziej znaczące cyfry każdego elementu stoją po lewej, jak przy pojedynczej liczbie,
+- **odłamek** (niepełny ostatni element, sekcja 11) pokazuje brakujące bajty jako `--`: `----ABCD`,
+- **widok prostokątny** wypisywany jest wiersz po wierszu (jedna linia = jeden wiersz widoku), więc od razu widać, co „wycina”.
+
+Widok wypisuje się tak samo jak blok:
+
+```
+println(obraz.viewPortion[0:32].byte : hex)
 ```
 
 ```
 000000: 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
 000010: 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F
 ```
+
+**Blok bez soczewki z `: hex` albo `: bin` to błąd kompilacji** z podpowiedzią `dane.byte : hex`. Blok nie ma typu, więc nie ma też szerokości elementu do wypisania (Z3). Soczewka bez indeksu i bez formatu to również błąd, bo mogłaby wypisać gigabajty liczb.
+
+> **Dlaczego nie osobny format `: raw` dla bajtów?** Robiłby dokładnie to samo co `.byte : hex`, a dwa zapisy jednej rzeczy to zbędne zamieszanie. Dzięki soczewce zrzut działa tak jak każda inna operacja na bloku: szerokość wyznacza soczewka, a format mówi tylko, jak zapisać liczby. Jedna reguła zamiast wyjątku dla wypisywania.
 
 **Blok bez formatu** wypisuje krótki opis zamiast zawartości, żeby przypadkiem nie wypisać gigabajtów danych:
 

@@ -36,12 +36,12 @@ MAIN BEGIN
     if blok.byte[5] > licznik then wiekszy = 1; if.end
     println("blok.byte[5] > 300      → ", wiekszy, "   (oczekiwane 0)")
     blok.byte += 100
-    println("blok.byte += 100        →", blok : hex)
+    println("blok.byte += 100        →", blok.byte : hex)
 
     println("--- Z4: .at — dowolny typ od dowolnego bajtu")
     blok.clear
     blok.unsigned_16.at[3] = &ABCDh
-    println("unsigned_16.at[3]       →", blok : hex)
+    println("unsigned_16.at[3]       →", blok.byte : hex)
     d as doublefloat
     blok.doublefloat.at[0] = 3.25
     d = blok.doublefloat.at[0]
@@ -52,6 +52,6 @@ MAIN BEGIN
     blok.byte[0] = &1234h            # ostrzeżenie BML-W0120 przy kompilacji
     blok.unsigned_16.at[2] = &1234h
     blok.byte[6] = &1234h as byte    # jawne obcięcie: bez ostrzeżenia
-    println("&1234h przez .byte[0], .unsigned_16.at[2], as byte →", blok : hex)
+    println("&1234h przez .byte[0], .unsigned_16.at[2], as byte →", blok.byte : hex)
     println("                                   (oczekiwane 34 00 34 12 00 00 34 00)")
 MAIN END

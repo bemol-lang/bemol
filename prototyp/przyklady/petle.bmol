@@ -37,11 +37,11 @@ MAIN BEGIN
     for n as int = 0 to 3 do
         blok.byte[n] = (n * 16 + n) as byte
     for.end
-    println("Blok:", blok : hex)
+    println("Blok:", blok.byte : hex)
 
     # foreach z typowanym numerem elementu
     foreach px, nr as int in blok.byte do
         px = nr as byte
     foreach.end
-    println("Po foreach:", blok : hex)
+    println("Po foreach:", blok.byte : hex)
 MAIN END

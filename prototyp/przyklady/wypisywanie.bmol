@@ -1,0 +1,21 @@
+# Zrzut bloku: soczewka wybiera element, format wybiera zapis
+MAIN BEGIN
+    dane as pointer.new[10]
+    dane.unsigned_32[0] = &12345678h
+    dane.unsigned_32[1] = &CAFEBABEh
+    dane.unsigned_16.at[8] = &ABCDh
+
+    println("bajty w kolejności pamięci:", dane.byte : hex)
+    println("elementy unsigned_32 (ostatni to odłamek):", dane.unsigned_32 : hex)
+    println("elementy unsigned_16:", dane.unsigned_16 : hex)
+    println("bajty binarnie:", dane.byte : bin)
+    println("elementy int binarnie:", dane.int : bin)
+
+    duzy as pointer.new[40]
+    for i as int = 0 to 39 do
+        duzy.byte[i] = i
+    for.end
+    println("40 bajtów, linia = 16 B:", duzy.byte : hex)
+    println("te same dane jako unsigned_32, linia = 16 B:", duzy.unsigned_32 : hex)
+    println("widok jako unsigned_16:", duzy.viewPortion[4:8].unsigned_16 : hex)
+MAIN END

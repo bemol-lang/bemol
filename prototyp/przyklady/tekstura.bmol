@@ -32,7 +32,7 @@ MAIN BEGIN
     # widok 4 × 2 piksele od (100, 50): bez kopiowania danych
     kafelek as pointer = obraz.viewRectangle[100*Color, 50, 4*Color, 2, SZER*Color]
     println("Kafelek: ", kafelek, "  (oczekiwane 80 B = 4 × 2 × 10)")
-    println("Kafelek, pierwszy wiersz (R = 25600 = &6400h):", kafelek.viewPortion[0:20] : hex)
+    println("Kafelek, pierwszy wiersz (R = 25600 = &6400h):", kafelek.viewPortion[0:20].byte : hex)
 
     # kopia tego samego prostokąta
     miniatura as pointer = obraz.copyRectangle[100*Color, 50, 4*Color, 2, SZER*Color]

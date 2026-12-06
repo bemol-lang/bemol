@@ -506,17 +506,26 @@ static void bm_print_bin(unsigned long long v, int nbits)
     printf("b");
 }
 
-/* Zrzut bloku: bajty w kolejności adresów, 16 w linii; widok prostokątny wiersz po wierszu. */
-static void bm_dump(uint32_t id, int line)
+/* Zrzut przez soczewkę: elementy jako liczby (najstarsze cyfry po lewej).
+ * Linia = 16 B przy :hex, 4 B przy :bin (co najmniej 1 element); widok prostokątny wiersz po wierszu.
+ * Przesunięcie na początku linii zawsze w bajtach. Brakujące bajty odłamka: -- albo --------. */
+static void bm_dump_lens(uint32_t id, int nbytes, int bin, int line)
 {
     bm_entry *e = bm_E(id, line);
-    uint64_t per = 16;
+    uint64_t per = bin ? 4 : 16;
     if ((e->flags & BM_VIEW) && bm_rectid(id)) per = bm_R[bm_rectid(id)].rowbytes;
+    if (per < (uint64_t)nbytes) per = nbytes;
+    per -= per % nbytes;
     printf("\n");
-    for (uint64_t k = 0; k < e->size; k++) {
+    for (uint64_t k = 0; k < e->size; k += nbytes) {
         if (k % per == 0) printf("%s%06llX:", k ? "\n" : "", (unsigned long long)k);
-        uint8_t *p = bm_byteptr(id, k);
-        if (p) printf(" %02X", *p); else printf(" --");
+        putchar(' ');
+        for (int b = nbytes - 1; b >= 0; b--) {
+            uint8_t *p = (k + b < e->size) ? bm_byteptr(id, k + b) : 0;
+            if (!p) { fputs(bin ? "--------" : "--", stdout); continue; }
+            if (bin) for (int i = 7; i >= 0; i--) putchar((*p >> i) & 1 ? '1' : '0');
+            else printf("%02X", *p);
+        }
     }
 }
 

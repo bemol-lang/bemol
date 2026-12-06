@@ -9,7 +9,7 @@ MAIN BEGIN
     dane.new[8]
     dane.clear;
     dane.unsigned_32.at[1]=&11223344h
-    println("SUROWE DANE W BLOKU: ", dane : hex)
+    println("SUROWE DANE W BLOKU: ", dane.byte : hex)
     println("ZINTERPRETOWANA WARTOSC: ", dane.unsigned_32.at[1] : hex)      # &11223344h
 
 
@@ -35,7 +35,7 @@ MAIN BEGIN
                     dane.byte.fill[wartosc]
 
                 case 3
-                    println(dane : hex)
+                    println(dane.byte : hex)
 
                 case 4
                     dane.unsigned_16 rol=1

@@ -7,7 +7,7 @@ MAIN BEGIN
     println("suma (CONST)       = ", suma(obraz), "   (oczekiwane 80)")
 
     rozjasnij(obraz)                       # zmienia dane, bez REF
-    println("po rozjasnij       =", obraz : hex)
+    println("po rozjasnij       =", obraz.byte : hex)
 
     dopisz(REF obraz, 4)                   # zmienia rozmiar: REF
     println("po dopisz(REF)     = ", obraz, "   (oczekiwane 12 B)")

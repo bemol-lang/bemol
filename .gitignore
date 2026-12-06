@@ -1,0 +1,4 @@
+# wyniki kompilacji przykładów
+prototyp/przyklady/*.c
+prototyp/przyklady/*.exe
+prototyp/przyklady/run.cmd

@@ -2177,13 +2177,19 @@ class Gen:
             if d.kind == 'block':
                 if d.type == 'text' and fmt is None:
                     self.emit(f'bm_print_text({d.c}, {line});')
-                elif fmt == 'hex':
-                    self.emit(f'bm_dump({d.c}, {line});')
+                elif fmt in ('hex', 'bin'):
+                    self.err('BML-E0399', f'blok bez soczewki nie ma szerokości elementu, więc nie da się go wypisać z :{fmt}',
+                             line, col=getattr(e, 'col', None),
+                             detail=f'format :{fmt} wypisuje elementy, a ich szerokość wyznacza soczewka (zasada Z3)',
+                             help=f'zrzut bajtów: {self.src_name(e)}.byte : {fmt}, elementy 32-bitowe: {self.src_name(e)}.unsigned_32 : {fmt}')
                 else:
                     self.emit(f'bm_describe({d.c}, {line});')
                 return
             if d.kind == 'lens' and d.type in self.structs:
                 unsupported('wypisywanie całej struktury', line)
+            if d.kind == 'lens' and not d.indexed:
+                self.print_lens_dump(d, fmt, e, line)
+                return
             c, t = self.dvalue(d, None, e)
         else:
             c, t = self.expr(e)
@@ -2210,6 +2216,31 @@ class Gen:
                 self.emit(f'bm_print_u((unsigned long long)({c}));')
         else:
             self.err('BML-E0398', f'nieznany format „{fmt}”', line, help='formaty: hex, bin, liczba miejsc po przecinku')
+
+    def src_name(self, e, drop_last=False):
+        # zapis bloku do podpowiedzi: dane, dane.viewPortion[...]
+        if e.kind == 'Name':
+            return e.name
+        if e.kind == 'Chain':
+            segs = e.segs[:-1] if drop_last else e.segs
+            return e.base + ''.join(f'.{n}[...]' if idx is not None else f'.{n}' for n, idx, _ in segs)
+        return 'dane'
+
+    def print_lens_dump(self, d, fmt, e, line):
+        # Soczewka bez indeksu = cały blok jako ciąg elementów (Z3): zrzut elementów jako liczb
+        t = d.type
+        n = self.src_name(e, drop_last=True)
+        col = getattr(e, 'col', None)
+        if fmt not in ('hex', 'bin'):
+            self.err('BML-E0389', f'soczewka bez indeksu to cały blok: wypisuje się ją tylko z :hex albo :bin', line,
+                     col=col, detail='bez formatu zrzut mógłby przypadkiem wypisać gigabajty liczb',
+                     help=f'zrzut: {n}.{t} : hex, jeden element: {n}.{t}[0]')
+        if t == 'bit':
+            unsupported('zrzut przez soczewkę .bit', line)
+        if self.is_float(t):
+            self.err('BML-E0396' if fmt == 'hex' else 'BML-E0397', f':{fmt} dla liczby zmiennoprzecinkowej', line,
+                     col=col, help=f'bajty tych liczb: {n}.byte : {fmt}')
+        self.emit(f'bm_dump_lens({d.id}, {TYPES[t][1]}, {1 if fmt == "bin" else 0}, {line});')
 
     # ---- całość ---------------------------------------------------------
     def generate(self):

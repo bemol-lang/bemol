@@ -78,6 +78,7 @@ Tłumacz nigdy nie powinien kończyć się surowym śladem Pythona. Jeśli tak s
 | `przyklady/zasady.bmol` | zasady arytmetyki i soczewek Z1–Z5: stół 64-bitowy, worek przy zapisie, `.at`, literał dłuższy niż soczewka |
 | `przyklady/wybor.bmol` | `switch` / `case`: listy, zakresy, `CONST`, `@ANYTHING_ELSE`, `@ACCEPT WARNING`, `break` w gałęzi |
 | `przyklady/funkcje.bmol` | uprawnienia funkcji do bloku: `CONST`, bez znacznika, `REF` (zmiana rozmiaru, podmiana, `.release`) |
+| `przyklady/wypisywanie.bmol` | zrzut bloku przez soczewkę: `.byte : hex`, `.unsigned_32 : hex`, `: bin`, odłamek, widok |
 | `przyklady/blad_*.bmol` | przykłady komunikatów błędów |
 
 ## Co obsługuje prototyp
@@ -99,7 +100,7 @@ Tłumacz nigdy nie powinien kończyć się surowym śladem Pythona. Jeśli tak s
 - **wejście:** `keyInput("tekst", REF zmienna, ...)` (linia do 255 B, sprawdzanie typu i zakresu z ponowieniem, tekst dostaje dokładnie tyle bajtów, ile wpisano; `keyInput()` czeka na Enter), `n = INPUT.read[bufor]` (zwraca liczbę przeczytanych bajtów, 0 = koniec danych),
 - **funkcje (sekcja 3):** parametry liczbowe kopiowane, bloki przez wskaźnik; trzy poziomy uprawnień do bloku: `CONST` (tylko odczyt, obowiązuje także w wywoływanych funkcjach i w widokach), bez znacznika (zmiana danych), `REF` (także `.new`, `.update`, `.release`, `.append`, podmiana); `REF` po obu stronach; błąd, gdy ten sam blok trafia do dwóch parametrów; funkcja bez wyniku nie ma nic po nawiasie,
 - **teksty:** `t as text = "..."`, `.length`, `.size`, `.append[...]`, porównanie `==` treści,
-- **wypisywanie:** `print`, `println`, formaty `: hex`, `: bin`, `: N`, zrzut bloku `println(blok : hex)`,
+- **wypisywanie:** `print`, `println`, formaty `: hex`, `: bin`, `: N`; zrzut bloku przez soczewkę: `println(blok.byte : hex)` (bajty w kolejności pamięci), `println(blok.unsigned_32 : hex)` (elementy jako liczby); blok bez soczewki z `: hex` to błąd E0399,
 - **`BUILD_MODE`**, `return` z kodem zakończenia w `MAIN`, `saturate( )`, `rol`/`ror`.
 
 ## Czego jeszcze nie ma

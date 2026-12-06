@@ -1,0 +1,6 @@
+# Blok bez soczewki nie ma szerokości elementu: :hex wymaga soczewki
+MAIN BEGIN
+    dane as pointer.new[8]
+    dane.clear
+    println(dane : hex)
+MAIN END
